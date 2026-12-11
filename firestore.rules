@@ -1,0 +1,383 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVaultId(id) {
+      return id is string && id.size() == 64 && id.matches('^[a-f0-9]+$');
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'tayctayc590@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserProfile(data, targetUid) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'clientToken',
+          'vipActive',
+          'vipPlanId',
+          'unlockedApks',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'clientToken',
+          'vipActive',
+          'vipPlanId',
+          'unlockedApks',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid == targetUid &&
+        isValidId(data.uid) &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 80 &&
+        data.clientToken is string &&
+        data.clientToken.size() >= 6 &&
+        data.clientToken.size() <= 128 &&
+        data.clientToken.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.vipActive is bool &&
+        data.vipPlanId is string &&
+        data.vipPlanId.size() <= 40 &&
+        data.unlockedApks is list &&
+        data.unlockedApks.size() <= 10 &&
+        (
+          data.unlockedApks.size() == 0 ||
+          (data.unlockedApks[0] is string && data.unlockedApks[0].size() >= 1 && data.unlockedApks[0].size() <= 40)
+        ) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, targetUid) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'whatsappPhone',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'email',
+          'whatsappPhone',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid == targetUid &&
+        isValidId(data.uid) &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        data.whatsappPhone is string &&
+        data.whatsappPhone.size() <= 30 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInvoice(data, expectedOwnerId) {
+      return data.keys().hasAll([
+          'invoiceNumber',
+          'reference',
+          'ownerId',
+          'itemId',
+          'itemType',
+          'title',
+          'amount',
+          'currency',
+          'operator',
+          'payerPhone',
+          'clientWhatsapp',
+          'adminWhatsapp',
+          'pdfUrl',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'invoiceNumber',
+          'reference',
+          'ownerId',
+          'itemId',
+          'itemType',
+          'title',
+          'amount',
+          'currency',
+          'operator',
+          'payerPhone',
+          'clientWhatsapp',
+          'adminWhatsapp',
+          'pdfUrl',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidId(data.invoiceNumber) &&
+        data.invoiceNumber.size() >= 4 &&
+        data.invoiceNumber.size() <= 80 &&
+        isValidId(data.reference) &&
+        data.reference.size() >= 4 &&
+        data.reference.size() <= 80 &&
+        data.ownerId == expectedOwnerId &&
+        isValidId(data.ownerId) &&
+        data.itemId is string &&
+        data.itemId.size() >= 1 &&
+        data.itemId.size() <= 60 &&
+        data.itemType is string &&
+        data.itemType.size() >= 3 &&
+        data.itemType.size() <= 10 &&
+        (data.itemType == 'vip' || data.itemType == 'apk') &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 120 &&
+        data.amount is number &&
+        data.amount >= 100 &&
+        data.amount <= 10000000 &&
+        data.currency is string &&
+        data.currency.size() == 3 &&
+        data.currency == 'XAF' &&
+        data.operator is string &&
+        data.operator.size() >= 3 &&
+        data.operator.size() <= 10 &&
+        (data.operator == 'MTN' || data.operator == 'ORANGE') &&
+        data.payerPhone is string &&
+        data.payerPhone.size() >= 6 &&
+        data.payerPhone.size() <= 25 &&
+        data.clientWhatsapp is string &&
+        data.clientWhatsapp.size() >= 6 &&
+        data.clientWhatsapp.size() <= 25 &&
+        data.adminWhatsapp is string &&
+        data.adminWhatsapp.size() >= 6 &&
+        data.adminWhatsapp.size() <= 25 &&
+        data.pdfUrl is string &&
+        data.pdfUrl.size() >= 5 &&
+        data.pdfUrl.size() <= 300 &&
+        data.status is string &&
+        data.status.size() >= 4 &&
+        data.status.size() <= 12 &&
+        (data.status == 'PAID' || data.status == 'REFUNDED') &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAccountVault(data, expectedVaultId) {
+      return data.keys().hasAll([
+          'vaultId',
+          'cipherPayload',
+          'passwordVersion',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'vaultId',
+          'cipherPayload',
+          'passwordVersion',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.vaultId == expectedVaultId &&
+        isValidVaultId(data.vaultId) &&
+        data.cipherPayload is string &&
+        data.cipherPayload.size() >= 32 &&
+        data.cipherPayload.size() <= 8192 &&
+        data.passwordVersion is number &&
+        data.passwordVersion >= 1 &&
+        data.passwordVersion <= 1000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 1. Connection Test Path (Read-only doc check on boot)
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+      allow list, create, update, delete: if false;
+    }
+
+    // 2. Client Profiles (Non-PII)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidUserProfile(incoming(), request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), existing().uid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'clientToken',
+              'vipActive',
+              'vipPlanId',
+              'unlockedApks',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+
+      // 3. Isolated PII Subcollection (Master Gate enforced)
+      match /private/{docId} {
+        allow get: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          (
+            (
+              request.auth.uid == userId &&
+              exists(/databases/$(database)/documents/users/$(userId)) &&
+              get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid
+            ) ||
+            isAdmin()
+          );
+
+        allow list: if false;
+
+        allow create: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          userId == request.auth.uid &&
+          isValidUserPrivateInfo(incoming(), request.auth.uid) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isSignedIn() &&
+          isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          isValidUserPrivateInfo(incoming(), existing().uid) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              userId == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'email',
+                'whatsappPhone',
+                'updatedAt'
+              ]) &&
+              exists(/databases/$(database)/documents/users/$(userId)) &&
+              get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid
+            )
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    // 4. Immutable Validated Invoices Collection (Terminal State Locked)
+    match /invoices/{invoiceId} {
+      allow get: if isSignedIn() &&
+        isValidId(invoiceId) &&
+        (existing().ownerId == request.auth.uid || isAdmin());
+
+      // Zero get()/exists() in list to prevent O(n) read amplification
+      allow list: if isSignedIn() &&
+        (existing().ownerId == request.auth.uid || isBootstrapAdmin());
+
+      allow create: if isSignedIn() &&
+        isValidId(invoiceId) &&
+        isValidInvoice(incoming(), request.auth.uid) &&
+        incoming().status == 'PAID' &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/users/$(incoming().ownerId)) &&
+        get(/databases/$(database)/documents/users/$(incoming().ownerId)).data.uid == request.auth.uid;
+
+      // Terminal State Lock: Once PAID, non-admins can never modify; only verified admin can adjust status
+      allow update: if isVerifiedUser() &&
+        isValidId(invoiceId) &&
+        isValidInvoice(incoming(), existing().ownerId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().invoiceNumber == existing().invoiceNumber &&
+        incoming().reference == existing().reference &&
+        incoming().createdAt == existing().createdAt &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if false;
+    }
+
+    // 5. System-Only Admin Registry
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isBootstrapAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // 6. Server-Managed AES-256-GCM Encrypted Account Vault (256-bit HMAC Capability Key)
+    match /account_vault/{vaultId} {
+      allow get: if isValidVaultId(vaultId);
+      allow list: if false;
+
+      allow create: if isValidVaultId(vaultId) &&
+        isValidAccountVault(incoming(), vaultId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidVaultId(vaultId) &&
+        isValidAccountVault(incoming(), existing().vaultId) &&
+        incoming().vaultId == existing().vaultId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().passwordVersion >= existing().passwordVersion &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'cipherPayload',
+          'passwordVersion',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

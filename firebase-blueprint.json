@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII client account profile and synchronized VIP/APK entitlements.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public member display handle.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "clientToken": {
+          "type": "string",
+          "description": "Bound entitlement client token.",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vipActive": {
+          "type": "boolean",
+          "description": "Whether VIP access is currently unlocked."
+        },
+        "vipPlanId": {
+          "type": "string",
+          "description": "Active VIP plan identifier or empty string.",
+          "maxLength": 40
+        },
+        "unlockedApks": {
+          "type": "array",
+          "description": "Bounded list of unlocked APK identifiers (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "clientToken",
+        "vipActive",
+        "vipPlanId",
+        "unlockedApks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII record (email and WhatsApp phone) for the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "whatsappPhone": {
+          "type": "string",
+          "description": "Client WhatsApp number for automatic PDF invoice delivery.",
+          "maxLength": 30
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "whatsappPhone", "createdAt", "updatedAt"]
+    },
+    "InvoiceRecord": {
+      "title": "InvoiceRecord",
+      "description": "Immutable validated payment and PDF invoice record linked to a client account.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": {
+          "type": "string",
+          "description": "Formatted invoice identifier.",
+          "minLength": 4,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Unique Mobile Money transaction reference.",
+          "minLength": 4,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID referencing /users/{ownerId}.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "description": "Purchased plan or APK identifier.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["vip", "apk"],
+          "description": "Category of purchased item.",
+          "minLength": 3,
+          "maxLength": 10
+        },
+        "title": {
+          "type": "string",
+          "description": "Product title printed on the PDF invoice.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "amount": {
+          "type": "number",
+          "description": "Paid amount in XAF (FCFA)."
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["XAF"],
+          "description": "Transaction currency.",
+          "minLength": 3,
+          "maxLength": 8
+        },
+        "operator": {
+          "type": "string",
+          "enum": ["MTN", "ORANGE"],
+          "description": "Mobile Money operator.",
+          "minLength": 3,
+          "maxLength": 10
+        },
+        "payerPhone": {
+          "type": "string",
+          "description": "Debited Mobile Money number.",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "clientWhatsapp": {
+          "type": "string",
+          "description": "Client WhatsApp number where PDF invoice was sent.",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "adminWhatsapp": {
+          "type": "string",
+          "description": "Admin WhatsApp number (237683111804) where PDF invoice was sent.",
+          "minLength": 6,
+          "maxLength": 25
+        },
+        "pdfUrl": {
+          "type": "string",
+          "description": "Signed download URL for the generated PDF invoice.",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PAID"],
+          "description": "Terminal invoice status.",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "invoiceNumber",
+        "reference",
+        "ownerId",
+        "itemId",
+        "itemType",
+        "title",
+        "amount",
+        "currency",
+        "operator",
+        "payerPhone",
+        "clientWhatsapp",
+        "adminWhatsapp",
+        "pdfUrl",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "System-only administrator marker document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Administrator UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp."
+        }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "AccountVault": {
+      "title": "AccountVault",
+      "description": "Server-managed AES-256-GCM encrypted account credentials and entitlements keyed by 256-bit HMAC.",
+      "type": "object",
+      "properties": {
+        "vaultId": {
+          "type": "string",
+          "description": "64-character lowercase hex HMAC-SHA256 capability key.",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$"
+        },
+        "cipherPayload": {
+          "type": "string",
+          "description": "AES-256-GCM authenticated ciphertext containing hashed password and entitlement state.",
+          "minLength": 32,
+          "maxLength": 8192
+        },
+        "passwordVersion": {
+          "type": "number",
+          "description": "Monotonically increasing password version counter to invalidate used reset links."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["vaultId", "cipherPayload", "passwordVersion", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Client account profiles (non-PII) and synchronized entitlement state."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII subcollection storing client email and WhatsApp phone."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/InvoiceRecord" },
+      "description": "Immutable PDF invoice records accessible only by the invoice owner or verified admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Read-only administrator registry managed strictly server-side."
+    },
+    "/account_vault/{vaultId}": {
+      "schema": { "$ref": "#/entities/AccountVault" },
+      "description": "Server-managed encrypted account vault keyed by unguessable 256-bit HMAC capability ID."
+    }
+  }
+}

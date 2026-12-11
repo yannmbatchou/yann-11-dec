@@ -1,0 +1,6 @@
+{
+  "name": "GOAT392 Pronos — Maxime Carter Tips Club",
+  "description": "Pronostics sportifs football experts, coupons gagnants du jour, analyses VIP et accès bookmakers avec code promo 15MAR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
