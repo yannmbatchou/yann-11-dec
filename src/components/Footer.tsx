@@ -69,16 +69,6 @@ export const Footer: React.FC<FooterProps> = ({
               </span>
               <div className="flex flex-wrap gap-2 text-xs">
                 <a
-                  href={CONTACT_INFO.tiktokUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3.5 py-2 rounded-lg bg-[#121216] border border-white/10 hover:border-white/25 text-zinc-200 transition inline-flex items-center gap-1.5"
-                >
-                  <span>♪</span>
-                  <span>TikTok</span>
-                </a>
-
-                <a
                   href={CONTACT_INFO.whatsappChannelUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -89,16 +79,6 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
 
                 <a
-                  href={CONTACT_INFO.facebookUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3.5 py-2 rounded-lg bg-[#121216] border border-white/10 hover:border-white/25 text-zinc-200 transition inline-flex items-center gap-1.5"
-                >
-                  <span className="font-bold">f</span>
-                  <span>Facebook</span>
-                </a>
-
-                <a
                   href={CONTACT_INFO.telegramUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -106,16 +86,6 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Telegram</span>
-                </a>
-
-                <a
-                  href={CONTACT_INFO.snapchatUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-3.5 py-2 rounded-lg bg-[#121216] border border-white/10 hover:border-white/25 text-zinc-200 transition inline-flex items-center gap-1.5"
-                >
-                  <span>👻</span>
-                  <span>Snapchat</span>
                 </a>
               </div>
             </div>

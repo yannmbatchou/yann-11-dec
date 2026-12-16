@@ -22,9 +22,6 @@ export const CONTACT_INFO = {
   whatsappDirectUrl: 'https://whatsapp.com/channel/0029Vb7QWEwBfxoAkBklbu3L',
   whatsappChannelUrl: 'https://whatsapp.com/channel/0029Vb7QWEwBfxoAkBklbu3L',
   telegramUrl: 'https://t.me/Maxime_Mindset',
-  tiktokUrl: 'https://www.tiktok.com/@maximeprono7?_r=1&_t=ZS-9AAERhOqvn5',
-  snapchatUrl: 'https://www.snapchat.com/add/maxime_carter02?share_id=g9UTBc4wRoOQJ1rHHL780g&locale=fr_CM',
-  facebookUrl: 'https://www.facebook.com/share/1JKMNvhDDQ/?mibextid=wwXIfr',
   mtnMoney: {
     number: '671460023',
     name: 'Tchoufa Noutchia Simeon Gabriel Daniel',

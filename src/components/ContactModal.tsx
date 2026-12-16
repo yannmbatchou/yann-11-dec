@@ -76,44 +76,6 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
             </div>
             <ExternalLink className="w-4 h-4 text-zinc-400" />
           </a>
-
-          <div className="grid grid-cols-3 gap-2 pt-2">
-            <a
-              href={CONTACT_INFO.tiktokUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="p-3 rounded-xl bg-[#0b0b0e] border border-white/10 hover:border-white/25 text-center text-xs transition"
-            >
-              <div className="font-bold text-white">TikTok</div>
-              <div className="text-[10px] text-zinc-400 mt-0.5" dir="ltr">
-                @maximeprono7
-              </div>
-            </a>
-
-            <a
-              href={CONTACT_INFO.snapchatUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="p-3 rounded-xl bg-[#0b0b0e] border border-white/10 hover:border-white/25 text-center text-xs transition"
-            >
-              <div className="font-bold text-white">Snapchat</div>
-              <div className="text-[10px] text-zinc-400 mt-0.5" dir="ltr">
-                maxime_carter02
-              </div>
-            </a>
-
-            <a
-              href={CONTACT_INFO.facebookUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="p-3 rounded-xl bg-[#0b0b0e] border border-white/10 hover:border-white/25 text-center text-xs transition"
-            >
-              <div className="font-bold text-white">Facebook</div>
-              <div className="text-[10px] text-zinc-400 mt-0.5">
-                {t.modals.contact.officialPage}
-              </div>
-            </a>
-          </div>
         </div>
 
         <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
